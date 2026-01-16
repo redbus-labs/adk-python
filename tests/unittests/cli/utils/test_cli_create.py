@@ -143,13 +143,28 @@ def test_run_cmd_overwrite_reject(
   (agent_dir / "dummy.txt").write_text("dummy")
 
   monkeypatch.setattr(os, "getcwd", lambda: str(tmp_path))
-  monkeypatch.setattr(os.path, "exists", lambda _p: True)
-  monkeypatch.setattr(os, "listdir", lambda _p: ["dummy.txt"])
   monkeypatch.setattr(click, "confirm", lambda *a, **k: False)
 
   with pytest.raises(click.Abort):
     cli_create.run_cmd(
         agent_name,
+        model="gemini-2.0-flash-001",
+        google_api_key=None,
+        google_cloud_project=None,
+        google_cloud_region=None,
+        type="code",
+    )
+
+
+def test_run_cmd_invalid_app_name(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+  """Invalid app names should be rejected before creating any files."""
+  monkeypatch.setattr(os, "getcwd", lambda: str(tmp_path))
+
+  with pytest.raises(click.BadParameter, match="Invalid app name"):
+    cli_create.run_cmd(
+        "my-agent",
         model="gemini-2.0-flash-001",
         google_api_key=None,
         google_cloud_project=None,
@@ -165,7 +180,6 @@ def test_run_cmd_with_type_config(
   agent_name = "test_agent"
 
   monkeypatch.setattr(os, "getcwd", lambda: str(tmp_path))
-  monkeypatch.setattr(os.path, "exists", lambda _p: False)
 
   cli_create.run_cmd(
       agent_name,
